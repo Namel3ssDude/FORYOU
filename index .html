@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday!</title>
+<meta name="claude:search" content="An animated 3D birthday card for Alona with a spinning cake, floating balloons and confetti. Tap to blow out the candles and reveal a birthday wish. A greeting page on a twilight blue background.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:#35286b;--low:#7a4b8f;--ink:#fff6e9;--gold:#ffd166;--dark:#2a1d52;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--sky),var(--low));color:var(--ink);font-weight:500;font-family:Quicksand,system-ui,sans-serif;text-align:center;overflow:hidden}
+.screen{height:100%;display:flex;flex-direction:column;pointer-events:none;position:relative;z-index:1}
+#letter{position:relative;z-index:1;margin:0 16px;padding:28px 20px 40vh}
+#letter p{padding:24px;border-radius:20px;background:rgba(42,29,82,.9);font-size:1.15rem;line-height:1.8}
+canvas{position:fixed;inset:0;touch-action:manipulation}
+header,footer{position:relative;z-index:1;padding:14px 20px;pointer-events:none}
+h1{font:700 clamp(2.5rem,10vw,5rem)/1.2 'Dancing Script',cursive;margin:0;color:var(--gold)}
+p{margin:6px auto;max-width:34rem;line-height:1.5}
+footer{margin-top:auto}
+#msg{padding:10px 16px;border-radius:16px;background:rgba(42,29,82,.85)}
+button{pointer-events:auto;font:700 1rem Quicksand,sans-serif;background:var(--gold);color:var(--dark);border:0;border-radius:99px;padding:13px 26px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="screen">
+<header><h1>Happy Birthday, Alona!</h1><p>Today is all about you.</p></header>
+<footer><p id="msg" aria-live="polite">Make a wish, then blow out your candles.</p><button id="btn">Blow out the candles</button></footer>
+</div>
+<section id="letter" hidden><p>Alona, I hope your wish comes true. I know this semester didn’t end the way you hoped, and it’s okay to feel sad about it. You worked hard, and missing honors doesn’t erase that or make you any less capable. And on the days you’re hard on yourself, please remember that you never have to look a certain way or achieve a certain thing to deserve love. You are so much more than a mirror or a grade. I’m glad you’re here, and I’m cheering for you, today and on the ordinary days too. Happy birthday. 💛</p><h2 style="font:700 clamp(2rem,8vw,3rem)/1.3 'Dancing Script',cursive;color:var(--gold);margin:24px 0 0">Happy birthday, baby</h2></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const msg=document.getElementById('msg'),btn=document.getElementById('btn');
+let lit=true;
+const flames=[],glows=[];
+function toggle(){
+  lit=!lit;
+  flames.forEach(f=>f.visible=lit);glows.forEach(g=>g.intensity=lit?.35:0);
+  btn.textContent=lit?'Blow out the candles':'Light them again';
+  msg.textContent=lit?'Make a wish, then blow out your candles.':'Scroll down to read your message ↓';
+  document.getElementById('letter').hidden=lit;
+  document.body.style.overflowY=lit?'hidden':'auto';
+  if(lit)scrollTo(0,0);
+  if(!lit&&window.burst)burst();
+}
+btn.onclick=toggle;
+try{
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,100);
+S.add(new THREE.AmbientLight(0xffffff,.65));
+const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(4,6,5);S.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6});
+const add=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);(p||S).add(o);return o};
+const cake=new THREE.Group();S.add(cake);
+add(new THREE.CylinderGeometry(2.5,2.5,.15,48),mat(0xe8e3f5),0,-1.6,0,cake);
+[[2,1,-1.03,0xff8fab],[1.4,.85,-.1,0xfff1d6]].forEach(([r,h,y,c])=>{
+  add(new THREE.CylinderGeometry(r,r,h,48),mat(c),0,y,0,cake);
+  const icing=mat(c===0xff8fab?0xfff1d6:0xff8fab);
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2;add(new THREE.SphereGeometry(r*.11,12,12),icing,Math.cos(a)*r,y+h/2,Math.sin(a)*r,cake)}
+});
+for(let i=0;i<5;i++){
+  const a=i/5*Math.PI*2,x=Math.cos(a)*.8,z=Math.sin(a)*.8;
+  add(new THREE.CylinderGeometry(.07,.07,.65,12),mat(0x6ecbf5),x,.65,z,cake);
+  const f=add(new THREE.SphereGeometry(.1,12,12),new THREE.MeshBasicMaterial({color:0xffc53d}),x,1.14,z,cake);
+  flames.push(f);
+  const l=new THREE.PointLight(0xffaa33,.35,4);l.position.set(x,1.3,z);cake.add(l);glows.push(l);
+}
+const balloons=[0xff6b6b,0xffd166,0x6ecbf5,0x95e06c,0xc59bff,0xff8fab,0x6ecbf5,0xffd166].map((c,i)=>{
+  const g=new THREE.Group(),b=add(new THREE.SphereGeometry(.55,24,24),mat(c),0,0,0,g);
+  b.scale.y=1.25;
+  add(new THREE.CylinderGeometry(.01,.01,1.4,4),mat(0xffffff),0,-1.35,0,g);
+  const side=i%2?1:-1;
+  g.userData={side,y:Math.random()*10-5,z:-2-Math.random()*4,s:.006+Math.random()*.008,o:i};
+  S.add(g);return g;
+});
+const colors=[0xff6b6b,0xffd166,0x6ecbf5,0x95e06c,0xc59bff],pg=new THREE.PlaneGeometry(.13,.2);
+const bits=Array.from({length:220},(_,i)=>{
+  const m=add(pg,new THREE.MeshBasicMaterial({color:colors[i%5],side:THREE.DoubleSide}),Math.random()*16-8,Math.random()*14-6,Math.random()*8-5);
+  m.userData={vx:0,vy:-(.01+Math.random()*.02),spin:Math.random()*.1};return m;
+});
+window.burst=()=>bits.forEach(m=>{m.position.set(0,.5,0);m.userData.vx=(Math.random()-.5)*.25;m.userData.vy=Math.random()*.25});
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.position.set(0,2.5,Math.max(10,7/C.aspect));C.lookAt(0,-.2,0);C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+R.domElement.onclick=()=>{if(lit)toggle()};
+let px=0;addEventListener('pointermove',e=>px=e.clientX/innerWidth-.5);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(t=0){
+  requestAnimationFrame(loop);
+  if(!calm){
+    cake.rotation.y=t*.0004+px;
+    flames.forEach((f,i)=>f.scale.set(1,1.5+Math.sin(t*.02+i*2)*.35,1));
+    balloons.forEach(g=>{const u=g.userData;u.y+=u.s;if(u.y>7)u.y=-6;g.position.set(u.side*Math.max(2,4.2*Math.min(C.aspect,1.4))+Math.sin(t*.001+u.o)*.4,u.y,u.z)});
+    bits.forEach(m=>{const u=m.userData;m.position.x+=u.vx;m.position.y+=u.vy;m.rotation.x+=u.spin;m.rotation.y+=u.spin;u.vx*=.97;if(u.vy>-.025)u.vy-=.004;if(m.position.y<-6)m.position.y=8});
+  }else balloons.forEach((g,i)=>g.position.set(g.userData.side*4,i-3,g.userData.z));
+  R.render(S,C);
+})();
+}catch(e){msg.textContent='Wishing you a wonderful year! (3D isn’t available on this device.)'}
+</script>
+</body>
+</html>
